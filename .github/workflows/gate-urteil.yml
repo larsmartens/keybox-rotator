@@ -51,7 +51,7 @@ jobs:
             PR=$(gh api "repos/$R/commits/$RUN_SHA/pulls" --jq '[.[] | select(.state == "open")][0].number // empty')
             if [ -z "$PR" ]; then echo "kein offener PR zu $RUN_SHA"; exit 0; fi
           fi
-          read -r SHA CHANGED STATE < <(gh api "repos/$R/pulls/$PR" --jq '"\(.head.sha) \(.changed_files) \(.state)"')
+          read -r SHA BASIS STATE < <(gh api "repos/$R/pulls/$PR" --jq '"\(.head.sha) \(.base.sha) \(.state)"')
           if [ "$STATE" != open ]; then echo "PR $PR ist $STATE"; exit 0; fi
           RUN=$(gh api "repos/$R/actions/workflows/gate.yml/runs?head_sha=$SHA&event=pull_request&per_page=20" --jq "[.workflow_runs[] | select(any(.pull_requests[]; .number == $PR))][0] | \"\\(.status) \\(.conclusion)\"")
           case "$RUN" in
@@ -60,11 +60,15 @@ jobs:
             *) setze pending "Prüfbefehl läuft"; exit 0 ;;
           esac
           MUSTER=$(gh api -H "Accept: application/vnd.github.raw" "repos/$R/contents/.github/review-paths?ref=$MAIN" 2>/dev/null) || MUSTER='*'
+          # The files of exactly this head (compare is bound to the SHA, the PR file list is not); compare lists at
+          # most 300 files, so 300 count as a review path.
+          VERGLEICH="repos/$R/compare/$BASIS...$SHA"
+          ANZAHL=$(gh api "$VERGLEICH" --jq '.files | length')   # outside the if: a failed call stops the run
           TREFFER=""
-          if [ "$CHANGED" -ge 3000 ]; then
-            TREFFER="$CHANGED Dateien"
+          if [ "$ANZAHL" -ge 300 ]; then
+            TREFFER="300 oder mehr Dateien"
           else
-            FILES=$(gh api --paginate "repos/$R/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+            FILES=$(gh api "$VERGLEICH" --jq '.files[] | .filename, (.previous_filename // empty)')
             while IFS= read -r muster; do
               case "$muster" in ''|'#'*) continue ;; esac
               while IFS= read -r f; do case "$f" in $muster) TREFFER="$f";; esac; done <<EOF
