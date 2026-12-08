@@ -51,7 +51,8 @@ jobs:
             PR=$(gh api "repos/$R/commits/$RUN_SHA/pulls" --jq '[.[] | select(.state == "open")][0].number // empty')
             if [ -z "$PR" ]; then echo "kein offener PR zu $RUN_SHA"; exit 0; fi
           fi
-          read -r SHA BASIS STATE < <(gh api "repos/$R/pulls/$PR" --jq '"\(.head.sha) \(.base.sha) \(.state)"')
+          PRDATEN=$(gh api "repos/$R/pulls/$PR" --jq '"\(.head.sha) \(.base.sha) \(.state)"')   # assignment: a failure stops
+          read -r SHA BASIS STATE <<<"$PRDATEN"
           if [ "$STATE" != open ]; then echo "PR $PR ist $STATE"; exit 0; fi
           RUN=$(gh api "repos/$R/actions/workflows/gate.yml/runs?head_sha=$SHA&event=pull_request&per_page=20" --jq "[.workflow_runs[] | select(any(.pull_requests[]; .number == $PR))][0] | \"\\(.status) \\(.conclusion)\"")
           case "$RUN" in
