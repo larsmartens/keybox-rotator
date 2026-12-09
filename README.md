@@ -77,14 +77,14 @@ pkg install python python-cryptography
 pkg reinstall python-cryptography
 ```
 
-The dependency check is available in source after v1.0.1. On v1.0.1, use
+The dependency check is available starting with v1.0.2. On v1.0.1, use
 `python -c 'from cryptography import x509; print("cryptography import OK")'`
 in Termux instead. Repairing the Python dependency does not make a revoked
 certificate valid.
 
 ## Installation
 
-Download `keybox-rotator-v1.0.1.zip` from the
+Download `keybox-rotator-v1.0.2.zip` from the
 [latest release](https://github.com/larsmartens/keybox-rotator/releases/latest),
 install it through your root manager, and reboot once so the service becomes
 persistent.
@@ -92,7 +92,7 @@ persistent.
 On KernelSU, an equivalent CLI installation is:
 
 ```sh
-su -c '/data/adb/ksu/bin/ksud module install /path/to/keybox-rotator-v1.0.1.zip'
+su -c '/data/adb/ksu/bin/ksud module install /path/to/keybox-rotator-v1.0.2.zip'
 ```
 
 The module action button runs an immediate validation/rotation pass.

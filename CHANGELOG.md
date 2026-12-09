@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## [1.0.2] - 2026-12-09
 
 ### Fixed
 
@@ -12,6 +12,7 @@ All notable changes to this project are documented here.
 ### Added
 
 - Offline `check.py --check-dependencies` diagnostics without reading a keybox.
+- Release-hosted update metadata for locally built releases.
 
 ## [1.0.1] - 2026-07-25
 
@@ -24,4 +25,5 @@ All notable changes to this project are documented here.
 - Atomic replacement, timestamped backups, bounded logging, and manual action.
 - KernelSU update metadata and a release ZIP build script.
 
+[1.0.2]: https://github.com/larsmartens/keybox-rotator/releases/tag/v1.0.2
 [1.0.1]: https://github.com/larsmartens/keybox-rotator/releases/tag/v1.0.1

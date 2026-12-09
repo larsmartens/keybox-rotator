@@ -1,6 +1,6 @@
 {
-  "version": "v1.0.1",
-  "versionCode": 10002,
-  "zipUrl": "https://github.com/larsmartens/keybox-rotator/releases/download/v1.0.1/keybox-rotator-v1.0.1.zip",
-  "changelog": "https://raw.githubusercontent.com/larsmartens/keybox-rotator/main/CHANGELOG.md"
+  "version": "v1.0.2",
+  "versionCode": 10003,
+  "zipUrl": "https://github.com/larsmartens/keybox-rotator/releases/download/v1.0.2/keybox-rotator-v1.0.2.zip",
+  "changelog": "https://raw.githubusercontent.com/larsmartens/keybox-rotator/v1.0.2/CHANGELOG.md"
 }
