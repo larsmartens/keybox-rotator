@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -129,6 +131,30 @@ class KeyboxValidationTests(unittest.TestCase):
         xml_bytes, root, _ = build_keybox(mismatched_rsa=True)
         with self.assertRaisesRegex(CHECK.ValidationError, "does not match"):
             self.validate(xml_bytes, root, {"entries": {}})
+
+
+class DependencyDiagnosticsTests(unittest.TestCase):
+    def test_dependency_check_does_not_require_a_keybox(self):
+        result = subprocess.run(
+            [sys.executable, str(MODULE_PATH), "--check-dependencies"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("DEPENDENCIES OK:", result.stdout)
+
+    def test_missing_dependency_reports_termux_repair_without_traceback(self):
+        result = subprocess.run(
+            [sys.executable, "-S", str(MODULE_PATH), "--check-dependencies"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("DEPENDENCY ERROR:", result.stderr)
+        self.assertIn("pkg reinstall python-cryptography", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

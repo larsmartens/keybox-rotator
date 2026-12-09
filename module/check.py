@@ -19,16 +19,30 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from cryptography import x509
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import (
-    dsa,
-    ec,
-    ed25519,
-    ed448,
-    padding,
-    rsa,
-)
+try:
+    import cryptography
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import (
+        dsa,
+        ec,
+        ed25519,
+        ed448,
+        padding,
+        rsa,
+    )
+except (ImportError, OSError) as error:
+    print(
+        f"DEPENDENCY ERROR: Python {sys.version.split()[0]} cannot load "
+        f"cryptography: {error}\n"
+        "In Termux, run: pkg install python python-cryptography\n"
+        "If both packages are already installed, run: "
+        "pkg reinstall python-cryptography\n"
+        "After a Python version upgrade, the cryptography package must match "
+        "the current interpreter.",
+        file=sys.stderr,
+    )
+    raise SystemExit(2) from None
 
 ROOTS_URL = "https://android.googleapis.com/attestation/root"
 STATUS_URL = "https://android.googleapis.com/attestation/status"
@@ -296,8 +310,21 @@ def validate_keybox(path: Path) -> set[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("keybox", type=Path, help="path to keybox.xml")
+    parser.add_argument("keybox", nargs="?", type=Path, help="path to keybox.xml")
+    parser.add_argument(
+        "--check-dependencies",
+        action="store_true",
+        help="check Python dependencies without reading a keybox or using the network",
+    )
     arguments = parser.parse_args()
+    if arguments.check_dependencies:
+        print(
+            f"DEPENDENCIES OK: Python {sys.version.split()[0]}, "
+            f"cryptography {cryptography.__version__}"
+        )
+        return 0
+    if arguments.keybox is None:
+        parser.error("a keybox path is required unless --check-dependencies is used")
 
     try:
         algorithms = validate_keybox(arguments.keybox)
