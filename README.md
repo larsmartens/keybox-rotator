@@ -56,6 +56,32 @@ The network requests run with Termux's Android UID and `inet` group after the
 keybox is parsed. This avoids running HTTPS as root and respects the normal
 per-app VPN path on Android.
 
+### Dependency diagnostics after a Termux Python upgrade
+
+Termux's `python-cryptography` package must match the installed Python version.
+A package left under an older Python's `site-packages` directory cannot be used
+by the new interpreter, even when the package manager still lists it as installed.
+
+Run the dependency check from Termux as root to access the module directory.
+It reads no keybox and makes no network requests:
+
+```sh
+su -c '/data/data/com.termux/files/usr/bin/python /data/adb/modules/keybox_rotator/check.py --check-dependencies'
+```
+
+For a missing or incompatible dependency, run the repair **in Termux**, then repeat
+the check:
+
+```sh
+pkg install python python-cryptography
+pkg reinstall python-cryptography
+```
+
+The dependency check is available in source after v1.0.1. On v1.0.1, use
+`python -c 'from cryptography import x509; print("cryptography import OK")'`
+in Termux instead. Repairing the Python dependency does not make a revoked
+certificate valid.
+
 ## Installation
 
 Download `keybox-rotator-v1.0.1.zip` from the

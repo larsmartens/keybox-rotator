@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+### Fixed
+
+- Report missing or incompatible Python cryptography dependencies without a traceback.
+- Document repair after Termux Python version upgrades.
+
+### Added
+
+- Offline `check.py --check-dependencies` diagnostics without reading a keybox.
+
 ## [1.0.1] - 2026-07-25
 
 ### Added
