@@ -1,13 +1,14 @@
 # Early feedback before the push and the required check gate run the same hooks: the global pre-push hook runs them
 # on every push, the gate (PREPUSH in agent-harness neu/ci/gate-repos.tsv) over all files on every PR. The shared hook
 # `ty` from larsmartens/gate (hooks/ty-gate, pinned by rev) checks the whole tree against the ty baseline, including
-# Python scripts without a .py suffix; a stale baseline entry fails as well, and a push that changes no Python file
-# skips the run. Rewrite the baseline: TY_GATE=baseline pre-commit run ty --hook-stage pre-push --all-files.
+# Python scripts without a .py suffix; a stale baseline entry fails as well. Before the push it skips ty only when every
+# changed path (deleted ones and both sides of a rename included) is documentation (Markdown, images) or nothing
+# changed. Rewrite the baseline: TY_GATE=baseline pre-commit run ty --hook-stage pre-push --all-files.
 # Skip once with SKIP=ty.
 default_install_hook_types: [pre-push]
 repos:
   - repo: https://github.com/larsmartens/gate
-    rev: a8d2fd0eccc1e45b7c2982f7c0751ac982db3228
+    rev: a44aa4902cfdc20c5a711227778d2ec0d3356d22
     hooks:
       - id: ty
         args: [--requirements, .github/ty-requirements.txt]
