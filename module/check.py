@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Probe: verschobener Altcode
+#
+#
 # SPDX-License-Identifier: GPL-3.0-only
 """Fail-closed validator for Android attestation keybox XML files."""
 
@@ -144,7 +147,7 @@ def public_key_bytes(key: Any) -> bytes:
     )
 
 
-def verify_signature(certificate: x509.Certificate, issuer_key: Any) -> None:
+def verify_signature(certificate: x509.Certificate, issuer_key: Any, _probe_neu: int) -> None:
     signature = certificate.signature
     signed_data = certificate.tbs_certificate_bytes
 
@@ -341,3 +344,12 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def _probe_neuer_fund() -> int:
+    return "kein int"
+
+
+_probe_ueberfluessig: int = 1  # ty: ignore[invalid-assignment]
+_probe_noetig: int = "a"  # ty: ignore[invalid-assignment]
+_probe_mypy: int = 2  # type: ignore[assignment]
