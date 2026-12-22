@@ -1,0 +1,11 @@
+# Third-party packages ty resolves imports against (hook ty in .pre-commit-config.yaml); uv.lock pins them.
+[project]
+name = "keybox-rotator"
+version = "0"
+requires-python = ">=3.12"
+dependencies = [
+  "cryptography",
+]
+
+[tool.uv]
+package = false
