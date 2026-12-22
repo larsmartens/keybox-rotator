@@ -1,4 +1,4 @@
-# Required check gate (Tests): larsmartens/gate tests, judges and sets the status in one job.
+# Required check gate (ty und Tests): larsmartens/gate tests, judges and sets the status in one job.
 name: gate
 on:
   pull_request_target:
@@ -20,5 +20,5 @@ jobs:
     with:
       runner: 'ubuntu-latest'
       setup: "uv"
-      pruefbefehl: "uv run --no-project --with cryptography python -m unittest discover -s tests"
+      pruefbefehl: "if [ -f .pre-commit-config.yaml ]; then uvx --quiet pre-commit@4.7.0 run --hook-stage pre-push --all-files; fi && uv run --no-project --with cryptography python -m unittest discover -s tests"
       volllauf: ""
