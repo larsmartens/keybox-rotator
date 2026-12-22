@@ -2,7 +2,9 @@
 # on every push, the gate (PREPUSH in agent-harness neu/ci/gate-repos.tsv) over all files on every PR.
 # `ty` is the official hook of its makers, its rev is the ty version: the whole project against the ty baseline. Beside
 # it, from larsmartens/gate: `ty-skripte` fails when a Python script without a .py suffix is missing in ty's
-# src.include, `ty-altfunde` (gate only) when the baseline holds findings that are gone. Rewrite the baseline:
+# src.include, `ty-altfunde` on a finding `uv check` leaves out (a file with a `# /// script` header, a workspace
+# member) and when the baseline holds findings that are gone; before a push it reads only files with that header.
+# Rewrite the baseline:
 # TY_GATE=baseline uvx pre-commit@4.7.0 run ty-altfunde --hook-stage pre-push --all-files. Skip once with SKIP=ty.
 default_install_hook_types: [pre-push]
 repos:
@@ -12,7 +14,7 @@ repos:
       - id: ty
         args: [--frozen]
   - repo: https://github.com/larsmartens/gate
-    rev: 9e9396f4f77d45b60d355fbbf69a01d85a67a6bc
+    rev: 69a04e15248bfe33e6b312289d838cdb0d56cb81
     hooks:
       - id: ty-skripte
       - id: ty-altfunde
