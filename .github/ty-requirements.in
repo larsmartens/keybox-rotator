@@ -1,0 +1,3 @@
+# Third-party packages ty resolves imports against (hook ty in .pre-commit-config.yaml, --requirements).
+# Pin: uv pip compile --universal --generate-hashes --python-version 3.12 .github/ty-requirements.in -o .github/ty-requirements.txt
+cryptography
