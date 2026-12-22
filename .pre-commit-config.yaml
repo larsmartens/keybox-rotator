@@ -1,0 +1,23 @@
+# Early feedback before the push and the required check gate run the same hooks: the global pre-push hook runs them
+# when a push changes a Python file, the gate (PREPUSH in agent-harness neu/ci/gate-repos.tsv) over all files on every
+# PR. ty checks the whole tree, so a changed signature turns its callers red. Skip once with SKIP=ty.
+default_install_hook_types: [pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty (whole tree, baseline .github/ty-baseline.json)
+        # A real environment with the imported packages: ty does not see the layers of `uv run --with`.
+        entry: ty check
+        language: python
+        additional_dependencies: [ty==1.5.0, cryptography]
+        types_or: [python, pyi]
+        pass_filenames: false
+        stages: [pre-push]
+      # ty 1.5.0 neither honours mypy's `# type: ignore[code]` nor reports it as unused: write `# ty: ignore[rule]`.
+      - id: no-mypy-ignore
+        name: 'no "# type: ignore[code]" (ty ignores it; use "# ty: ignore[rule]")'
+        entry: '#\s*type:\s*ignore\['
+        language: pygrep
+        types_or: [python, pyi]
+        stages: [pre-push]

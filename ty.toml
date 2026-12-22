@@ -1,0 +1,9 @@
+# ty in the pre-push hook and the gate (.pre-commit-config.yaml). The findings of 22.12.2026 stay visible in the
+# baseline (preview in ty 1.5.0), which matches a finding by file, rule and column: code moved up or down keeps it,
+# indented, renamed or moved old code shows its findings again. A change fails on a finding the baseline does not hold;
+# fix it or mark it with `# ty: ignore[rule]`. A suppression that suppresses nothing fails as well.
+baseline = ".github/ty-baseline.json"
+
+[rules]
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"

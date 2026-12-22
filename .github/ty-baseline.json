@@ -1,0 +1,13 @@
+{
+  "version": 0,
+  "files": {
+    "module/check.py": [
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 25,
+        "endColumn": 61,
+        "lineCount": 1
+      }
+    ]
+  }
+}
