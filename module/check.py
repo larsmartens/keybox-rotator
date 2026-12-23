@@ -183,9 +183,8 @@ def certificate_time_bounds(certificate: x509.Certificate) -> tuple[datetime, da
 
 
 def assert_not_revoked(certificate: x509.Certificate, entries: dict[str, Any]) -> None:
-    serial_hex = format(certificate.serial_number, "x").lower()
-    serial_decimal = str(certificate.serial_number)
-    for serial in (serial_hex, serial_hex.upper(), serial_decimal):
+    number = certificate.serial_number
+    for serial in (f"{number:x}", f"{number:X}", str(number)):
         if serial in entries:
             entry = entries[serial]
             reason = entry.get("reason", "unspecified") if isinstance(entry, dict) else "unspecified"
