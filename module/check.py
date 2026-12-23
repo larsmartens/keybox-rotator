@@ -185,10 +185,11 @@ def certificate_time_bounds(certificate: x509.Certificate) -> tuple[datetime, da
 def assert_not_revoked(certificate: x509.Certificate, entries: dict[str, Any]) -> None:
     serial_hex = format(certificate.serial_number, "x").lower()
     serial_decimal = str(certificate.serial_number)
-    entry = entries.get(serial_hex) or entries.get(serial_hex.upper()) or entries.get(serial_decimal)
-    if entry is not None:
-        reason = entry.get("reason", "unspecified") if isinstance(entry, dict) else "unspecified"
-        raise ValidationError(f"certificate is listed by Google as revoked ({reason})")
+    for serial in (serial_hex, serial_hex.upper(), serial_decimal):
+        if serial in entries:
+            entry = entries[serial]
+            reason = entry.get("reason", "unspecified") if isinstance(entry, dict) else "unspecified"
+            raise ValidationError(f"certificate is listed by Google as revoked ({reason})")
 
 
 def parse_certificates(chain_node: ET.Element) -> list[x509.Certificate]:

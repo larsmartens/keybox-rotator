@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - Report missing or incompatible Python cryptography dependencies without a traceback.
 - Document repair after Termux Python version upgrades.
+- Reject a certificate listed in the revocation status even when its entry is empty.
 
 ### Added
 
