@@ -75,7 +75,8 @@ ROOT = certificate("Root", ROOT_KEY.public_key(), "Root", ROOT_KEY, 1, ca=True)
 INTERMEDIATE_KEY = ec.generate_private_key(ec.SECP256R1())
 INTERMEDIATE = certificate("Intermediate", INTERMEDIATE_KEY.public_key(), "Root", ROOT_KEY, 2, ca=True)
 RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-RSA_LEAF = certificate("RSA leaf", RSA_KEY.public_key(), "Intermediate", INTERMEDIATE_KEY, 3)
+# 0xAB reads differently in hex and decimal, so a revocation entry matches only one spelling, as with real serials.
+RSA_LEAF = certificate("RSA leaf", RSA_KEY.public_key(), "Intermediate", INTERMEDIATE_KEY, 0xAB)
 EC_KEY = ec.generate_private_key(ec.SECP256R1())
 EC_LEAF = certificate("ECDSA leaf", EC_KEY.public_key(), "Intermediate", INTERMEDIATE_KEY, 4)
 
@@ -95,8 +96,8 @@ def keybox(*, rsa_key=RSA_KEY, rsa_leaf=RSA_LEAF, intermediate=INTERMEDIATE, omi
     return ET.tostring(document)
 
 
-def revoked(*certificates) -> dict:
-    return {"entries": {format(item.serial_number, "x"): {"status": "REVOKED"} for item in certificates}}
+def revoked(item, entry) -> dict:
+    return {"entries": {format(item.serial_number, "x"): entry}}
 
 
 class _Response(io.BytesIO):
@@ -138,10 +139,13 @@ class KeyboxCheckTests(unittest.TestCase):
         self.assertExit(0, run_check(keybox()))
 
     def test_rejects_revoked_leaf(self):
-        self.assertExit(1, run_check(keybox(), status=revoked(RSA_LEAF)))
+        # Being listed is what revokes: an entry without content counts as well.
+        for entry in ({"status": "REVOKED"}, {}, None):
+            with self.subTest(entry=entry):
+                self.assertExit(1, run_check(keybox(), status=revoked(RSA_LEAF, entry)))
 
     def test_rejects_revoked_intermediate(self):
-        self.assertExit(1, run_check(keybox(), status=revoked(INTERMEDIATE)))
+        self.assertExit(1, run_check(keybox(), status=revoked(INTERMEDIATE, {"status": "REVOKED"})))
 
     def test_rejects_private_key_not_matching_leaf(self):
         self.assertExit(1, run_check(keybox(rsa_key=ROOT_KEY)))
